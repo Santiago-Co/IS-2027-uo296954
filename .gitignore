@@ -1,0 +1,21 @@
+# Credenciales reales: solo se versiona la plantilla servicedesk.env.example
+servicedesk.env
+*.env
+!*.env.example
+
+# Claves
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Copias de seguridad y registros
+*.dump
+*.sql.gz
+*.log

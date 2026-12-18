@@ -1,0 +1,7 @@
+[Unit]
+Description=Copia de seguridad de la BD ServiceDesk
+Requires=postgresql.service
+After=postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/opt/servicedesk/scripts/backup_db.sh

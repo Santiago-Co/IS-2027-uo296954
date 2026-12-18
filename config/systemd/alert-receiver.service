@@ -1,0 +1,13 @@
+[Unit]
+Description=Receptor de alertas de Alertmanager (webhook)
+After=network.target
+[Service]
+User=servicedesk
+ExecStart=/usr/bin/python3 /opt/servicedesk/scripts/alert_receiver.py
+LogsDirectory=servicedesk
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,73 @@
+groups:
+  - name: servicedesk
+    rules:
+      - alert: ServiceDeskAPIDown
+        expr: up{job="servicedesk-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API de ServiceDesk no disponible"
+          description: "Prometheus no puede contactar con la API desde hace más de 1 minuto."
+      - alert: DatabaseDown
+        expr: pg_up == 0 or servicedesk_db_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL no disponible"
+          description: "La base de datos no responde (pg_up o servicedesk_db_up = 0)."
+      - alert: HighHTTPErrorRate
+        expr: |
+          sum(rate(servicedesk_http_requests_total{status=~"5.."}[2m]))
+            / sum(rate(servicedesk_http_requests_total[2m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tasa de errores 5xx elevada"
+          description: "Fallan el {{ $value | humanizePercentage }} de las peticiones."
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m]))) > 90
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU por encima del 90 %"
+          description: "Uso de CPU: {{ $value | humanize }} % durante más de 3 minutos."
+      - alert: HighMemoryUsage
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memoria por encima del 90 %"
+          description: "Uso de RAM: {{ $value | humanize }} %."
+      - alert: DiskAlmostFull
+        expr: |
+          100 * (1 - node_filesystem_avail_bytes{mountpoint="/"}
+                   / node_filesystem_size_bytes{mountpoint="/"}) > 85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disco raíz por encima del 85 %"
+          description: "Ocupación de /: {{ $value | humanize }} %."
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(servicedesk_http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia p95 superior a 500 ms"
+          description: "El percentil 95 es {{ $value | humanizeDuration }}."
+      - alert: BackupTooOld
+        expr: time() - servicedesk_backup_last_success_timestamp_seconds > 26 * 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No hay copia de seguridad reciente"
+          description: "La última copia correcta tiene más de 26 horas."

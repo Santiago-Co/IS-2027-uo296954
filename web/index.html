@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServiceDesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>ServiceDesk · Gestión de incidencias</h1>
+  <p id="msg"></p>
+  <section>
+    <h2>Nueva incidencia</h2>
+    <form id="form-new">
+      <input name="title" placeholder="Título" required maxlength="200">
+      <textarea name="description" placeholder="Descripción"></textarea>
+      <select name="priority">
+        <option value="low">Baja</option>
+        <option value="medium" selected>Media</option>
+        <option value="high">Alta</option>
+        <option value="critical">Crítica</option>
+      </select>
+      <button>Crear</button>
+    </form>
+  </section>
+  <section>
+    <h2>Incidencias</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Título</th><th>Prioridad</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </section>
+  <section id="detail" hidden>
+    <h2 id="d-title"></h2>
+    <p id="d-desc"></p>
+    <p>Prioridad: <b id="d-prio"></b> · <span id="d-dates"></span></p>
+    <label>Estado
+      <select id="d-status">
+        <option value="open">Abierta</option>
+        <option value="in_progress">En curso</option>
+        <option value="resolved">Resuelta</option>
+        <option value="closed">Cerrada</option>
+      </select>
+    </label>
+    <button id="d-save">Guardar estado</button>
+    <button id="d-delete" class="danger">Eliminar</button>
+    <h3>Comentarios</h3>
+    <ul id="d-comments"></ul>
+    <form id="form-comment">
+      <select id="users"></select>
+      <input id="new-comment" placeholder="Escribe un comentario" required>
+      <button>Añadir comentario</button>
+    </form>
+  </section>
+  <script src="app.js"></script>
+</body>
+</html>

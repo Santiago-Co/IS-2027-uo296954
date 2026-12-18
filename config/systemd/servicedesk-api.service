@@ -1,0 +1,28 @@
+[Unit]
+Description=ServiceDesk API (FastAPI + Uvicorn)
+Documentation=https://156.35.165.19/api/docs
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=exec
+User=servicedesk
+Group=servicedesk
+WorkingDirectory=/opt/servicedesk/api
+EnvironmentFile=/etc/servicedesk/servicedesk.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/servicedesk/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
